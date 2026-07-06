@@ -1,11 +1,34 @@
-import { User, Action, Resource, PermissionMatrix } from "../types";
+import type { User, Action, Resource, PermissionMatrix } from "../types";
 
-export function canUser(
-  _user: User,
-  _action: Action,
-  _resource: Resource,
-  _matrix: PermissionMatrix,
+ export function canUser(
+  user: User,
+  action: Action,
+  resource: Resource,
+  matrix: PermissionMatrix,
 ): boolean {
-  // Permission logic will be implemented in REQ-003
+  // No roles → deny
+  if (!user.roles.length) {
+    return false;
+  }
+
+  for (const role of user.roles) {
+    const permissions = matrix[role];
+
+    if (!permissions) {
+      continue;
+    }
+
+    const rule = permissions[resource];
+
+    if (!rule) {
+      continue;
+    }
+
+    if (rule.allow?.includes(action)) {
+      return true;
+    }
+  }
+
+  // Default deny
   return false;
 }

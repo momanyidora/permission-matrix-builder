@@ -1,4 +1,4 @@
-import { PermissionMatrix } from "./types";
+import type { PermissionMatrix } from "../types";
 
 export function createPermissionMatrix(
   matrix: PermissionMatrix,
