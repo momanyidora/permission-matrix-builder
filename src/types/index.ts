@@ -6,6 +6,12 @@ export interface User {
   roles: string[];
 }
 
+
+export interface ResourceInstance{
+  ownerId: string;
+}
+
+
 export interface Rule {
   allow?: Action[];
   deny?: Action[];

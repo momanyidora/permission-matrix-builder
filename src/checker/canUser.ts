@@ -1,11 +1,13 @@
-import type { User, Action, Resource, PermissionMatrix } from "../types";
+import type { User, Action, Resource, PermissionMatrix, ResourceInstance } from "../types";
 
 export function canUser(
   user: User,
   action: Action,
   resource: Resource,
   matrix: PermissionMatrix,
+  resourceInstance?: ResourceInstance,
 ): boolean {
+
   if (user.roles.length === 0) {
     return false;
   }
@@ -13,6 +15,7 @@ export function canUser(
   let allowed = false;
 
   for (const role of user.roles) {
+
     const permissions = matrix[role];
 
     if (!permissions) {
@@ -25,13 +28,12 @@ export function canUser(
       continue;
     }
 
-    // REQ-006
-    // Explicit deny always wins.
+    // Deny always win
     if (rule.deny?.includes(action)) {
       return false;
     }
 
-    // REQ-005
+   
     // Wildcard allows every action.
     if (rule.allow?.includes("*")) {
       allowed = true;
@@ -40,6 +42,14 @@ export function canUser(
     // Explicit allow.
     if (rule.allow?.includes(action)) {
       allowed = true;
+    }
+
+    if(
+      rule.own?.includes(action) && 
+      resourceInstance && 
+      resourceInstance.ownerId === user.id
+    ){
+      allowed = true
     }
   }
 

@@ -11,8 +11,8 @@ const matrix = createPermissionMatrix({
 
   editor: {
     article: {
-      allow: ["read", "update"],
-
+      allow: ["read",], 
+      own: ["update"],
       deny: ["delete"],
     },
   },
@@ -20,6 +20,7 @@ const matrix = createPermissionMatrix({
   writer: {
     article: {
       allow: ["create"],
+      own: ["update"],
     },
   },
 });
@@ -122,4 +123,75 @@ describe("Wildcard and Deny Rules", () => {
       ),
     ).toBe(false);
   });
+
+
+  it("allows updating own resource", () => {
+    expect(
+      canUser(
+        {
+          id: "123",
+          roles: ["writer"],
+        },
+        "update",
+        "article",
+        matrix,
+        {
+          ownerId: "123"
+        },
+      )
+    ).toBe(true);
+  });
+
+
+  it("allows editor to update own article", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["editor"],
+        },
+        "update",
+        "article",
+        matrix,
+        {
+          ownerId: "1",
+        },
+      ),
+    ).toBe(true);
+  });
+
+  it("denies editor updating another user's article", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["editor"],
+        },
+        "update",
+        "article",
+        matrix,
+        {
+          ownerId: "2"
+        },
+      )
+    ).toBe(false);
+  });
+
+  it("admin can update any article", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["admin"],
+        },
+
+        "update",
+        "article",
+        matrix,
+        {
+          ownerId: "999",
+        },
+      )
+    ).toBe(true)
+  })
 });
