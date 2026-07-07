@@ -13,7 +13,7 @@ export const matrix = createPermissionMatrix({
 
   editor: {
     article: {
-      allow: ["create", "read", "update"],
+      allow: ["read", "update"],
 
       deny: ["delete"],
     },
@@ -21,15 +21,9 @@ export const matrix = createPermissionMatrix({
 
   writer: {
     article: {
-      allow: ["create", "read"],
+      allow: ["create"],
 
       own: ["update"],
-    },
-  },
-
-  reader: {
-    article: {
-      allow: ["read"],
     },
   },
 });

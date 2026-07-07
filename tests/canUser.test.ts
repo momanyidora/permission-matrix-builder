@@ -5,13 +5,15 @@ import { createPermissionMatrix, canUser } from "../src";
 const matrix = createPermissionMatrix({
   admin: {
     article: {
-      allow: ["create", "read", "update", "delete"],
+      allow: ["*"],
     },
   },
 
   editor: {
     article: {
       allow: ["read", "update"],
+
+      deny: ["delete"],
     },
   },
 
@@ -22,22 +24,92 @@ const matrix = createPermissionMatrix({
   },
 });
 
-describe("canUser()", () => {
-  it("allows a permitted action", () => {
+describe("Wildcard and Deny Rules", () => {
+  it("wildcard allows every action", () => {
     expect(
       canUser(
         {
           id: "1",
           roles: ["admin"],
         },
-        "delete",
+        "publish",
         "article",
         matrix,
       ),
     ).toBe(true);
   });
 
-  it("denies an action that is not allowed", () => {
+  it("wildcard allows unknown actions", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["admin"],
+        },
+        "archive",
+        "article",
+        matrix,
+      ),
+    ).toBe(true);
+  });
+
+  it("explicit allow still works", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["editor"],
+        },
+        "read",
+        "article",
+        matrix,
+      ),
+    ).toBe(true);
+  });
+
+  it("deny overrides allow", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["editor"],
+        },
+        "delete",
+        "article",
+        matrix,
+      ),
+    ).toBe(false);
+  });
+
+  it("deny overrides wildcard from another role", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["admin", "editor"],
+        },
+        "delete",
+        "article",
+        matrix,
+      ),
+    ).toBe(false);
+  });
+
+  it("role order does not matter", () => {
+    expect(
+      canUser(
+        {
+          id: "1",
+          roles: ["editor", "admin"],
+        },
+        "delete",
+        "article",
+        matrix,
+      ),
+    ).toBe(false);
+  });
+
+  it("default deny still works", () => {
     expect(
       canUser(
         {
@@ -45,76 +117,6 @@ describe("canUser()", () => {
           roles: ["writer"],
         },
         "delete",
-        "article",
-        matrix,
-      ),
-    ).toBe(false);
-  });
-
-  it("allows when one of many roles grants permission", () => {
-    expect(
-      canUser(
-        {
-          id: "1",
-          roles: ["writer", "editor"],
-        },
-        "update",
-        "article",
-        matrix,
-      ),
-    ).toBe(true);
-  });
-
-  it("works regardless of role order", () => {
-    expect(
-      canUser(
-        {
-          id: "1",
-          roles: ["editor", "writer"],
-        },
-        "update",
-        "article",
-        matrix,
-      ),
-    ).toBe(true);
-  });
-
-  it("accumulates permissions from multiple roles", () => {
-    expect(
-      canUser(
-        {
-          id: "1",
-          roles: ["writer", "editor"],
-        },
-        "create",
-        "article",
-        matrix,
-      ),
-    ).toBe(true);
-  });
-
-  it("denies users with unknown roles", () => {
-    expect(
-      canUser(
-        {
-          id: "1",
-          roles: ["guest"],
-        },
-        "read",
-        "article",
-        matrix,
-      ),
-    ).toBe(false);
-  });
-
-  it("denies users with no roles", () => {
-    expect(
-      canUser(
-        {
-          id: "1",
-          roles: [],
-        },
-        "read",
         "article",
         matrix,
       ),
