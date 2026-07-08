@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
-import type { PermissionMatrix, ResourceInstance, User} from "../types";
+import type { PermissionMatrix, ResourceInstance, User} from "../types/index";
 
-import { canUser } from "../checker/canUser.js";
+import { canUser } from "../checker/canUser";
 
 
 export function authorize(

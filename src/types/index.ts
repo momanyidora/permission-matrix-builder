@@ -6,11 +6,9 @@ export interface User {
   roles: string[];
 }
 
-
-export interface ResourceInstance{
+export interface ResourceInstance {
   ownerId: string;
 }
-
 
 export interface Rule {
   allow?: Action[];
@@ -19,7 +17,9 @@ export interface Rule {
 }
 
 export interface RolePermissions {
-  [resource: string]: Rule;
+  extends?: string[];
+
+  [resource: string]: Rule | string[] | undefined;
 }
 
 export interface PermissionMatrix {

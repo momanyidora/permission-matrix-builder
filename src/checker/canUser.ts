@@ -1,4 +1,4 @@
-import type { User, Action, Resource, PermissionMatrix, ResourceInstance } from "../types";
+import type { User, Action, Resource, PermissionMatrix, ResourceInstance, Rule } from "../types";
 
 export function canUser(
   user: User,
@@ -22,8 +22,13 @@ export function canUser(
       continue;
     }
 
-    const rule = permissions[resource];
-
+    const rule = permissions[resource] as
+      | {
+          allow?: string[];
+          deny?: string[];
+          own?: string[];
+        }
+      | undefined;
     if (!rule) {
       continue;
     }
