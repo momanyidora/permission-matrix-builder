@@ -11,7 +11,7 @@ const matrix = createPermissionMatrix({
 
   editor: {
     article: {
-      allow: ["read",], 
+      allow: ["read"],
       own: ["update"],
       deny: ["delete"],
     },
@@ -124,7 +124,6 @@ describe("Wildcard and Deny Rules", () => {
     ).toBe(false);
   });
 
-
   it("allows updating own resource", () => {
     expect(
       canUser(
@@ -136,12 +135,11 @@ describe("Wildcard and Deny Rules", () => {
         "article",
         matrix,
         {
-          ownerId: "123"
+          ownerId: "123",
         },
-      )
+      ),
     ).toBe(true);
   });
-
 
   it("allows editor to update own article", () => {
     expect(
@@ -171,9 +169,9 @@ describe("Wildcard and Deny Rules", () => {
         "article",
         matrix,
         {
-          ownerId: "2"
+          ownerId: "2",
         },
-      )
+      ),
     ).toBe(false);
   });
 
@@ -191,7 +189,7 @@ describe("Wildcard and Deny Rules", () => {
         {
           ownerId: "999",
         },
-      )
-    ).toBe(true)
-  })
+      ),
+    ).toBe(true);
+  });
 });

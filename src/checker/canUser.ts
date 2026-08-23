@@ -1,4 +1,11 @@
-import type { User, Action, Resource, PermissionMatrix, ResourceInstance, Rule } from "../types";
+import type {
+  User,
+  Action,
+  Resource,
+  PermissionMatrix,
+  ResourceInstance,
+  Rule,
+} from "../types";
 
 export function canUser(
   user: User,
@@ -7,7 +14,6 @@ export function canUser(
   matrix: PermissionMatrix,
   resourceInstance?: ResourceInstance,
 ): boolean {
-
   if (user.roles.length === 0) {
     return false;
   }
@@ -15,7 +21,6 @@ export function canUser(
   let allowed = false;
 
   for (const role of user.roles) {
-
     const permissions = matrix[role];
 
     if (!permissions) {
@@ -38,7 +43,6 @@ export function canUser(
       return false;
     }
 
-   
     // Wildcard allows every action.
     if (rule.allow?.includes("*")) {
       allowed = true;
@@ -49,12 +53,12 @@ export function canUser(
       allowed = true;
     }
 
-    if(
-      rule.own?.includes(action) && 
-      resourceInstance && 
+    if (
+      rule.own?.includes(action) &&
+      resourceInstance &&
       resourceInstance.ownerId === user.id
-    ){
-      allowed = true
+    ) {
+      allowed = true;
     }
   }
 

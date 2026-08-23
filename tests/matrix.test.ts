@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-
 import { createPermissionMatrix } from "../src";
 
 describe("Permission Matrix", () => {
@@ -55,4 +54,3 @@ describe("Permission Matrix", () => {
     ).toThrow();
   });
 });
- 

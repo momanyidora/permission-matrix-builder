@@ -3,8 +3,6 @@ import type { PermissionMatrix, RolePermissions } from "../types";
 export function createPermissionMatrix(
   matrix: PermissionMatrix,
 ): PermissionMatrix {
-
-
   if (!matrix || typeof matrix !== "object") {
     throw new Error("Permission matrix must be an object.");
   }
@@ -38,8 +36,6 @@ export function createPermissionMatrix(
       }
     }
   }
-
-
 
   const resolved: PermissionMatrix = {};
 
